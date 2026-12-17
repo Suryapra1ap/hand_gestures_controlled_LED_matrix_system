@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hand Gestures Control System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Header external links (GitHub & Wokwi) */
+    .header-ext-link {
+      width: auto !important;
+      padding: 0 12px !important;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-ext-link svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Mode 2 Binary Counter layout refinements matching existing dark-theme cards */
+    #paneMode2 .binary-val-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 126px;
+    }
+
+    #paneMode2 .binary-box {
+      width: auto;
+      min-width: 118px;
+      padding: 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #paneMode2 .binary-decimal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary, #94a3b8);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #paneMode2 .binary-decimal-value {
+      color: var(--accent, #22c55e);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+    }
+
+    /* Mode 4 Alphabet Recognizer (Air-Pen) styles matching existing dark-theme cards */
+    #paneMode4 .alpha-top-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+    }
+
+    #paneMode4 .alpha-char-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 124px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 5px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #paneMode4 .alpha-char-card.flash {
+      border-color: rgba(236, 72, 153, 0.75);
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    #paneMode4 .alpha-char-main {
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #f472b6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    #paneMode4 .alpha-case-note {
+      font-size: 0.72rem;
+      color: var(--text-secondary, #94a3b8);
+      text-align: center;
+    }
+
+    #paneMode4 .alpha-send-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    #paneMode4 .alpha-send-badge.sent {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    #paneMode4 .alpha-send-badge.queued {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    #paneMode4 .alpha-pad-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #paneMode4 .alpha-pad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary, #94a3b8);
+    }
+
+    #paneMode4 .pen-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    #paneMode4 .pen-pill.drawing {
+      background: rgba(236, 72, 153, 0.22);
+      color: #f472b6;
+    }
+
+    #paneMode4 #airPenPad {
+      width: 100%;
+      height: 112px;
+      border-radius: 8px;
+      background: #0b0f14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: block;
+    }
+
+    #paneMode4 .alpha-llm-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #paneMode4 .alpha-llm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary, #94a3b8);
+    }
+
+    #paneMode4 .alpha-select,
+    #paneMode4 .alpha-input {
+      background: #0b0f14;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-family: inherit;
+    }
+
+    #paneMode4 .alpha-select {
+      flex: 1;
+    }
+
+    #paneMode4 .alpha-api-config {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    #paneMode4 .alpha-api-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    #paneMode4 .alpha-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    #paneMode4 .alpha-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    #paneMode4 .alpha-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    #paneMode4 .alpha-btn.primary {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #f472b6;
+    }
+
+    #paneMode4 .alpha-buffer-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #paneMode4 .alpha-buffer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary, #94a3b8);
+    }
+
+    #paneMode4 .alpha-buffer-text {
+      min-height: 28px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    #paneMode4 .alpha-feedback-line {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    #paneMode4 .alpha-mirror-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--text-secondary, #94a3b8);
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+
+  <!-- MediaPipe Hands & Utilities via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- Tesseract.js In-Browser OCR via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div class="app-container">
+
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Hand Gestures Control System</h1>
+            <span class="brand-badge">ESP32 · v1.0.0</span>
+          </div>
+          <span class="brand-sub">Hardware Vision Controller</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a href="https://github.com/Suryapra1ap/hand_gestures_controlled_LED_matrix_system" target="_blank" rel="noopener" class="btn-icon-link header-ext-link" title="Open GitHub Repository">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+            <path d="M9 18c-4.51 2-5-2-7-2"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <a href="https://wokwi.com/projects/481750081994318849" target="_blank" rel="noopener" class="btn-icon-link header-ext-link" title="Open Wokwi Simulation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="4"/>
+            <circle cx="7" cy="7" r="1.5"/>
+            <circle cx="17" cy="7" r="1.5"/>
+            <circle cx="7" cy="17" r="1.5"/>
+            <circle cx="17" cy="17" r="1.5"/>
+            <path d="M7 12h10M12 7v10"/>
+          </svg>
+          <span>Wokwi</span>
+        </a>
+
+        <button class="btn-serial" id="btnConnectSerial" title="Connect to ESP32 over Web Serial (115200 baud)">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <circle cx="10" cy="7" r="1"/>
+            <circle cx="4" cy="20" r="1"/>
+            <path d="M4.7 19.3 19 5"/>
+            <path d="m21 3-3 1 2 2Z"/>
+            <path d="M9.26 7.68 5 12l2 5"/>
+            <path d="m10 14 5 2 3.5-3.5"/>
+            <circle cx="18" cy="12" r="1"/>
+          </svg>
+          <span id="btnSerialText">Connect USB Serial</span>
+        </button>
+
+        <div class="status-bar" id="statusBar">
+          <span class="status-dot disconnected" id="statusDot"></span>
+          <span class="status-text" id="statusText">Disconnected</span>
+          <span class="status-baud" id="statusHost">115200 Baud</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+
+      <!-- Camera fills the left side -->
+      <section class="card-panel camera-panel">
+        <div class="viewport-frame">
+          <video id="webcamVideo" playsinline muted></video>
+          <canvas id="outputCanvas"></canvas>
+          <span class="panel-tag" id="handTrackingStatus">No Hand Detected</span>
+          <span class="meta-fps" id="fpsDisplay">0 FPS</span>
+
+          <div class="viewport-fallback" id="cameraFallback">
+            <div class="fallback-icon-wrap">
+              <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </div>
+            <h3 class="fallback-heading" id="fallbackTitle">Webcam access required</h3>
+            <p class="fallback-text" id="fallbackDesc">Enable your camera to run hand tracking. Video is processed
+              locally in your browser and never uploaded.</p>
+            <button class="btn-solid-primary" id="btnEnableCamera">Enable camera</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls on the right -->
+      <aside class="side-column">
+
+        <!-- 4 Modes: 1 Finger counter, 2 Binary counter, 3 Brightness control, 4 Alphabet -->
+        <nav class="mode-tabs" role="tablist" aria-label="Gesture mode">
+          <button class="tab-btn tab-button active" id="tabMode1" role="tab" aria-selected="true" data-mode="1">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M8 12V6a1.5 1.5 0 0 1 3 0v6M11 10V4a1.5 1.5 0 0 1 3 0v6M14 11V5a1.5 1.5 0 0 1 3 0v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M17 13.5a1.5 1.5 0 0 1 3 0v3.5c0 3.5-3 6-6.5 6H12c-3.5 0-6.5-2.5-6.5-6v-3a1.5 1.5 0 0 1 3 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Finger counter</span>
+          </button>
+          <button class="tab-btn tab-button" id="tabMode2" role="tab" aria-selected="false" data-mode="2">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="4" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M10 9l2-3v12M16 9l2-3v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Binary counter</span>
+          </button>
+          <button class="tab-btn tab-button" id="tabMode3" role="tab" aria-selected="false" data-mode="3">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M6 16c0-3.5 2.5-6.5 6-6.5h1a2 2 0 0 0 2-2V5a2 2 0 0 0-4 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M6 16a3.5 3.5 0 0 0 3.5 3.5h2.5a2 2 0 0 0 2-2v-2.5a2 2 0 0 0-2-2H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="18" y1="9" x2="18" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <polyline points="16,11 18,9 20,11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="16,13 18,15 20,13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Brightness</span>
+          </button>
+          <button class="tab-btn tab-button" id="tabMode4" role="tab" aria-selected="false" data-mode="4">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Alphabet</span>
+          </button>
+        </nav>
+
+        <div class="panel-body">
+
+          <!-- Mode 1: Finger counter -->
+          <div class="mode-pane active" id="paneMode1">
+            <div class="telemetry-row">
+              <span class="telemetry-label">Fingers up</span>
+              <div class="counter-stage-wrap">
+                <div class="counter-val-group">
+                  <div class="counter-box" id="fingerCountDisplay">0</div>
+                  <span class="counter-max">/ 5</span>
+                </div>
+                <div class="counter-meter-card">
+                  <div class="meter-status" id="counterStatusText">All Outputs Inactive</div>
+                  <div class="counter-stages">
+                    <div class="stage-seg" id="seg0"><span class="seg-num">1</span><span class="seg-pin">GPIO 13</span></div>
+                    <div class="stage-seg" id="seg1"><span class="seg-num">2</span><span class="seg-pin">GPIO 14</span></div>
+                    <div class="stage-seg" id="seg2"><span class="seg-num">3</span><span class="seg-pin">GPIO 27</span></div>
+                    <div class="stage-seg" id="seg3"><span class="seg-num">4</span><span class="seg-pin">GPIO 26</span></div>
+                    <div class="stage-seg" id="seg4"><span class="seg-num">5</span><span class="seg-pin">GPIO 25</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="finger-chips-grid">
+              <div class="finger-chip-unit" id="chipThumb"><span class="chip-name">Thumb</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="chipIndex"><span class="chip-name">Index</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="chipMiddle"><span class="chip-name">Middle</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="chipRing"><span class="chip-name">Ring</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="chipPinky"><span class="chip-name">Pinky</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+            </div>
+            <p class="instruction-box">Hold up 0 to 5 fingers to light that many LEDs in order.</p>
+
+            <!-- Live Hardware Output Matrix -->
+            <div class="matrix-card">
+              <div class="matrix-card-header">
+                <span class="matrix-card-title">Live Hardware Channels</span>
+                <span class="matrix-card-badge">Sequential Digital Pins</span>
+              </div>
+              <div class="matrix-channels">
+                <div class="channel-row ch-row-0">
+                  <span class="channel-pin">GPIO 13</span>
+                  <span class="channel-meta">LED 1</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-0"></div></div>
+                  <span class="channel-state ch-val-0">OFF</span>
+                </div>
+                <div class="channel-row ch-row-1">
+                  <span class="channel-pin">GPIO 14</span>
+                  <span class="channel-meta">LED 2</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-1"></div></div>
+                  <span class="channel-state ch-val-1">OFF</span>
+                </div>
+                <div class="channel-row ch-row-2">
+                  <span class="channel-pin">GPIO 27</span>
+                  <span class="channel-meta">LED 3</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-2"></div></div>
+                  <span class="channel-state ch-val-2">OFF</span>
+                </div>
+                <div class="channel-row ch-row-3">
+                  <span class="channel-pin">GPIO 26</span>
+                  <span class="channel-meta">LED 4</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-3"></div></div>
+                  <span class="channel-state ch-val-3">OFF</span>
+                </div>
+                <div class="channel-row ch-row-4">
+                  <span class="channel-pin">GPIO 25</span>
+                  <span class="channel-meta">LED 5</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-4"></div></div>
+                  <span class="channel-state ch-val-4">OFF</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="command-outbox">
+              <span class="outbox-label">Last command sent</span>
+              <code class="outbox-code" id="cmdMode1">MODE1:0</code>
+            </div>
+          </div>
+
+          <!-- Mode 2: Binary counter -->
+          <div class="mode-pane" id="paneMode2">
+            <div class="telemetry-row">
+              <span class="telemetry-label">5-bit binary</span>
+              <div class="counter-stage-wrap">
+                <div class="binary-val-group">
+                  <div class="counter-box binary-box" id="binaryStringDisplay">00000</div>
+                  <span class="binary-decimal-badge">Decimal: <strong class="binary-decimal-value" id="binaryDecimalDisplay">0</strong> / 31</span>
+                </div>
+                <div class="counter-meter-card">
+                  <div class="meter-status" id="binaryStatusText">All Outputs Inactive</div>
+                  <div class="counter-stages">
+                    <div class="stage-seg" id="binSeg0"><span class="seg-num">1</span><span class="seg-pin">GPIO 13</span></div>
+                    <div class="stage-seg" id="binSeg1"><span class="seg-num">2</span><span class="seg-pin">GPIO 14</span></div>
+                    <div class="stage-seg" id="binSeg2"><span class="seg-num">3</span><span class="seg-pin">GPIO 27</span></div>
+                    <div class="stage-seg" id="binSeg3"><span class="seg-num">4</span><span class="seg-pin">GPIO 26</span></div>
+                    <div class="stage-seg" id="binSeg4"><span class="seg-num">5</span><span class="seg-pin">GPIO 25</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="finger-chips-grid">
+              <div class="finger-chip-unit" id="binChipThumb"><span class="chip-name">Thumb</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="binChipIndex"><span class="chip-name">Index</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="binChipMiddle"><span class="chip-name">Middle</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="binChipRing"><span class="chip-name">Ring</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+              <div class="finger-chip-unit" id="binChipPinky"><span class="chip-name">Pinky</span><span
+                  class="chip-val finger-state">DOWN</span></div>
+            </div>
+            <p class="instruction-box">Raise any combination of fingers to set the 5-bit pattern [Thumb, Index, Middle,
+              Ring, Pinky] and drive each matching LED individually.</p>
+
+            <!-- Live Hardware Output Matrix -->
+            <div class="matrix-card">
+              <div class="matrix-card-header">
+                <span class="matrix-card-title">Live Hardware Channels</span>
+                <span class="matrix-card-badge">5-Bit Direct GPIO</span>
+              </div>
+              <div class="matrix-channels">
+                <div class="channel-row" id="binRow0">
+                  <span class="channel-pin">GPIO 13</span>
+                  <span class="channel-meta">LED 1</span>
+                  <div class="channel-rail"><div class="channel-fill" id="binBar0"></div></div>
+                  <span class="channel-state" id="binVal0">OFF</span>
+                </div>
+                <div class="channel-row" id="binRow1">
+                  <span class="channel-pin">GPIO 14</span>
+                  <span class="channel-meta">LED 2</span>
+                  <div class="channel-rail"><div class="channel-fill" id="binBar1"></div></div>
+                  <span class="channel-state" id="binVal1">OFF</span>
+                </div>
+                <div class="channel-row" id="binRow2">
+                  <span class="channel-pin">GPIO 27</span>
+                  <span class="channel-meta">LED 3</span>
+                  <div class="channel-rail"><div class="channel-fill" id="binBar2"></div></div>
+                  <span class="channel-state" id="binVal2">OFF</span>
+                </div>
+                <div class="channel-row" id="binRow3">
+                  <span class="channel-pin">GPIO 26</span>
+                  <span class="channel-meta">LED 4</span>
+                  <div class="channel-rail"><div class="channel-fill" id="binBar3"></div></div>
+                  <span class="channel-state" id="binVal3">OFF</span>
+                </div>
+                <div class="channel-row" id="binRow4">
+                  <span class="channel-pin">GPIO 25</span>
+                  <span class="channel-meta">LED 5</span>
+                  <div class="channel-rail"><div class="channel-fill" id="binBar4"></div></div>
+                  <span class="channel-state" id="binVal4">OFF</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="command-outbox">
+              <span class="outbox-label">Last command sent</span>
+              <code class="outbox-code" id="cmdMode2">MODE2:00000</code>
+            </div>
+          </div>
+
+          <!-- Mode 3: Brightness control (Pinch dimmer) -->
+          <div class="mode-pane" id="paneMode3">
+            <div class="telemetry-row">
+              <div class="dimmer-metric-header">
+                <span class="telemetry-label">Brightness</span>
+                <span class="dimmer-metric-value" id="brightnessNumeric">0 / 255 (0%)</span>
+              </div>
+              <div class="flat-bar-rail">
+                <div class="flat-bar-fill" id="brightnessBar"></div>
+              </div>
+            </div>
+            <div class="telemetry-sub"><span>Distance between fingertips</span><span class="sub-mono"
+                id="pinchDistanceVal">0.000</span></div>
+            <p class="instruction-box">Pinch thumb and index finger together to dim, spread them apart to brighten.
+              Updates about 10 times per second.</p>
+
+            <!-- Live Hardware Output Matrix -->
+            <div class="matrix-card">
+              <div class="matrix-card-header">
+                <span class="matrix-card-title">Live Hardware Channels</span>
+                <span class="matrix-card-badge">LEDC 5 kHz PWM</span>
+              </div>
+              <div class="matrix-channels">
+                <div class="channel-row ch-row-0">
+                  <span class="channel-pin">GPIO 13</span>
+                  <span class="channel-meta">LED 1</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-0"></div></div>
+                  <span class="channel-state ch-val-0">OFF</span>
+                </div>
+                <div class="channel-row ch-row-1">
+                  <span class="channel-pin">GPIO 14</span>
+                  <span class="channel-meta">LED 2</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-1"></div></div>
+                  <span class="channel-state ch-val-1">OFF</span>
+                </div>
+                <div class="channel-row ch-row-2">
+                  <span class="channel-pin">GPIO 27</span>
+                  <span class="channel-meta">LED 3</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-2"></div></div>
+                  <span class="channel-state ch-val-2">OFF</span>
+                </div>
+                <div class="channel-row ch-row-3">
+                  <span class="channel-pin">GPIO 26</span>
+                  <span class="channel-meta">LED 4</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-3"></div></div>
+                  <span class="channel-state ch-val-3">OFF</span>
+                </div>
+                <div class="channel-row ch-row-4">
+                  <span class="channel-pin">GPIO 25</span>
+                  <span class="channel-meta">LED 5</span>
+                  <div class="channel-rail"><div class="channel-fill ch-bar-4"></div></div>
+                  <span class="channel-state ch-val-4">OFF</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="command-outbox">
+              <span class="outbox-label">Last command sent</span>
+              <code class="outbox-code" id="cmdMode3">MODE3:0</code>
+            </div>
+          </div>
+
+          <!-- Mode 4: Alphabet recognizer (Tesseract.js In-Browser OCR) -->
+          <div class="mode-pane" id="paneMode4">
+            <div class="alpha-top-wrap">
+              <div class="alpha-char-card" id="alphaCharCard">
+                <span class="telemetry-label">Sending letter</span>
+                <div class="alpha-char-main" id="alphaSentChar">-</div>
+                <span class="alpha-case-note" id="alphaRawMatch">Draw A–Z / a–z</span>
+                <span class="alpha-send-badge" id="alphaSendBadge">Waiting</span>
+              </div>
+
+              <div class="alpha-pad-card">
+                <div class="alpha-pad-header">
+                  <span>Air-Pen Canvas</span>
+                  <span class="pen-pill" id="alphaPenStatus">PEN UP</span>
+                </div>
+                <canvas id="airPenPad" width="260" height="112"></canvas>
+              </div>
+            </div>
+
+            <div class="alpha-llm-card">
+              <div class="alpha-llm-row">
+                <span>OCR Engine</span>
+                <select id="alphaEngineSelect" class="alpha-select">
+                  <option value="tesseract">Tesseract.js (In-Browser OCR · Default)</option>
+                  <option value="local">Local AI (28×28 Grid · Offline)</option>
+                  <option value="openrouter">OpenRouter (Qwen2.5-VL Free Open-Source)</option>
+                  <option value="groq">Groq (Llama 4 Vision Open-Source)</option>
+                  <option value="ollama">Ollama (Local Open-Source LLM)</option>
+                  <option value="custom">Custom OpenAI-Compatible API</option>
+                </select>
+              </div>
+              <div class="alpha-api-config" id="alphaApiConfig">
+                <div class="alpha-api-grid">
+                  <input type="password" id="alphaApiKey" class="alpha-input" placeholder="API Key (optional for Ollama)">
+                  <input type="text" id="alphaApiModel" class="alpha-input" placeholder="Model ID">
+                </div>
+                <input type="url" id="alphaApiEndpoint" class="alpha-input" placeholder="Chat Completions Endpoint URL">
+              </div>
+            </div>
+
+            <div class="alpha-feedback-line" id="alphaFeedbackLine">Point Index to draw · Open Palm to recognize &amp; send</div>
+
+            <div class="alpha-actions">
+              <button type="button" class="alpha-btn primary" id="btnAlphaRecognize">Recognize</button>
+              <button type="button" class="alpha-btn" id="btnAlphaClearStroke">Clear Stroke</button>
+              <button type="button" class="alpha-btn" id="btnAlphaSpace">Space</button>
+              <button type="button" class="alpha-btn" id="btnAlphaBackspace">Backspace</button>
+              <button type="button" class="alpha-btn" id="btnAlphaClearText">Clear Text</button>
+            </div>
+
+            <div class="alpha-buffer-card">
+              <div class="alpha-buffer-top">
+                <span>Recognized Text (Uppercase)</span>
+                <label class="alpha-mirror-toggle">
+                  <input type="checkbox" id="alphaMirrorX" checked>
+                  <span>Mirror X</span>
+                </label>
+              </div>
+              <div class="alpha-buffer-text" id="alphaTextBuffer">—</div>
+            </div>
+
+            <p class="instruction-box"><strong>Index only</strong> = Draw · <strong>Index + Middle</strong> = Pen Up · <strong>Open Palm</strong> = Recognize &amp; Send · <strong>Fist</strong> = Clear stroke. Recognizes A–Z &amp; a–z, always sends capital (<code>MODE4:A</code>).</p>
+
+            <div class="command-outbox">
+              <span class="outbox-label">Last command sent</span>
+              <code class="outbox-code" id="cmdMode4">MODE4:-</code>
+            </div>
+          </div>
+
+        </div>
+
+        <footer class="app-footer">
+          <span>Created by SURYA &amp; MUKUND</span>
+          <span>Web Serial · 115200 baud</span>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
